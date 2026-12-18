@@ -1,0 +1,249 @@
+# YML test files are auto-generated from SQL files and should not be edited by
+# hand. To help enforce this, the "hash" field in the file must match a hash
+# computed by SQLFluff when running the tests. Please run
+# `python test/generate_parse_fixture_yml.py`  to generate them after adding or
+# altering SQL files.
+_hash: 33233e11c2a7432227a2178aff207ba41a3fc4ff6b511e2205ab83729619187e
+file:
+- statement:
+    select_statement:
+      select_clause:
+        keyword: SELECT
+        select_clause_element:
+          wildcard_expression:
+            wildcard_identifier:
+              star: '*'
+      from_clause:
+        keyword: FROM
+        from_expression:
+          from_expression_element:
+            table_expression:
+            - keyword: ROWS
+            - keyword: FROM
+            - bracketed:
+              - start_bracket: (
+              - function:
+                  function_name:
+                    function_name_identifier: generate_series
+                  function_contents:
+                    bracketed:
+                    - start_bracket: (
+                    - expression:
+                        numeric_literal: '1'
+                    - comma: ','
+                    - expression:
+                        numeric_literal: '3'
+                    - end_bracket: )
+              - comma: ','
+              - function:
+                  function_name:
+                    function_name_identifier: generate_series
+                  function_contents:
+                    bracketed:
+                    - start_bracket: (
+                    - expression:
+                        numeric_literal: '1'
+                    - comma: ','
+                    - expression:
+                        numeric_literal: '2'
+                    - end_bracket: )
+              - end_bracket: )
+- statement_terminator: ;
+- statement:
+    select_statement:
+      select_clause:
+        keyword: SELECT
+        select_clause_element:
+          wildcard_expression:
+            wildcard_identifier:
+              star: '*'
+      from_clause:
+        keyword: FROM
+        from_expression:
+          from_expression_element:
+            table_expression:
+            - keyword: ROWS
+            - keyword: FROM
+            - bracketed:
+                start_bracket: (
+                function:
+                  function_name:
+                    function_name_identifier: generate_series
+                  function_contents:
+                    bracketed:
+                    - start_bracket: (
+                    - expression:
+                        numeric_literal: '1'
+                    - comma: ','
+                    - expression:
+                        numeric_literal: '3'
+                    - end_bracket: )
+                end_bracket: )
+            alias_expression:
+              alias_operator:
+                keyword: AS
+              naked_identifier: t
+              bracketed:
+                start_bracket: (
+                identifier_list:
+                  naked_identifier: a
+                end_bracket: )
+- statement_terminator: ;
+- statement:
+    select_statement:
+      select_clause:
+        keyword: SELECT
+        select_clause_element:
+          wildcard_expression:
+            wildcard_identifier:
+              star: '*'
+      from_clause:
+        keyword: FROM
+        from_expression:
+          from_expression_element:
+            table_expression:
+            - keyword: ROWS
+            - keyword: FROM
+            - bracketed:
+              - start_bracket: (
+              - function:
+                  function_name:
+                    function_name_identifier: generate_series
+                  function_contents:
+                    bracketed:
+                    - start_bracket: (
+                    - expression:
+                        numeric_literal: '1'
+                    - comma: ','
+                    - expression:
+                        numeric_literal: '3'
+                    - end_bracket: )
+              - comma: ','
+              - function:
+                  function_name:
+                    function_name_identifier: unnest
+                  function_contents:
+                    bracketed:
+                      start_bracket: (
+                      expression:
+                        typed_array_literal:
+                          array_type:
+                            keyword: ARRAY
+                          array_literal:
+                          - start_square_bracket: '['
+                          - quoted_literal: "'a'"
+                          - comma: ','
+                          - quoted_literal: "'b'"
+                          - end_square_bracket: ']'
+                      end_bracket: )
+              - end_bracket: )
+            - keyword: WITH
+            - keyword: ORDINALITY
+            alias_expression:
+              alias_operator:
+                keyword: AS
+              naked_identifier: t
+              bracketed:
+                start_bracket: (
+                identifier_list:
+                - naked_identifier: a
+                - comma: ','
+                - naked_identifier: b
+                - comma: ','
+                - naked_identifier: n
+                end_bracket: )
+- statement_terminator: ;
+- statement:
+    select_statement:
+      select_clause:
+        keyword: SELECT
+        select_clause_element:
+          wildcard_expression:
+            wildcard_identifier:
+              star: '*'
+      from_clause:
+        keyword: FROM
+        from_expression:
+          from_expression_element:
+            table_expression:
+            - keyword: ROWS
+            - keyword: FROM
+            - bracketed:
+              - start_bracket: (
+              - function:
+                  function_name:
+                    function_name_identifier: json_to_recordset
+                  function_contents:
+                    bracketed:
+                      start_bracket: (
+                      expression:
+                        quoted_literal: "'[{\"a\": 1}]'"
+                      end_bracket: )
+              - keyword: AS
+              - bracketed:
+                - start_bracket: (
+                - column_definition:
+                    naked_identifier: a
+                    data_type:
+                      keyword: integer
+                - comma: ','
+                - column_definition:
+                    naked_identifier: b
+                    data_type:
+                      keyword: text
+                - end_bracket: )
+              - comma: ','
+              - function:
+                  function_name:
+                    function_name_identifier: generate_series
+                  function_contents:
+                    bracketed:
+                    - start_bracket: (
+                    - expression:
+                        numeric_literal: '1'
+                    - comma: ','
+                    - expression:
+                        numeric_literal: '2'
+                    - end_bracket: )
+              - end_bracket: )
+            alias_expression:
+              alias_operator:
+                keyword: AS
+              naked_identifier: t
+- statement_terminator: ;
+- statement:
+    select_statement:
+      select_clause:
+        keyword: SELECT
+        select_clause_element:
+          wildcard_expression:
+            wildcard_identifier:
+              star: '*'
+      from_clause:
+        keyword: FROM
+        from_expression:
+          from_expression_element:
+            table_expression:
+              table_reference:
+                naked_identifier: rows
+- statement_terminator: ;
+- statement:
+    select_statement:
+      select_clause:
+        keyword: SELECT
+        select_clause_element:
+          wildcard_expression:
+            wildcard_identifier:
+              star: '*'
+      from_clause:
+        keyword: FROM
+        from_expression:
+          from_expression_element:
+            table_expression:
+              table_reference:
+                naked_identifier: rows
+            alias_expression:
+              alias_operator:
+                keyword: AS
+              naked_identifier: r
+- statement_terminator: ;

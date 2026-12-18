@@ -8449,11 +8449,31 @@ class TableExpressionSegment(ansi.TableExpressionSegment):
     """The main table expression e.g. within a FROM clause.
 
     Override from ANSI to allow optional WITH ORDINALITY clause
+    and ``ROWS FROM (...)``.
+
+    https://www.postgresql.org/docs/current/sql-select.html#SQL-FROM
     """
 
     match_grammar: Matchable = OneOf(
         Ref("ValuesClauseSegment"),
         Ref("BareFunctionSegment"),
+        Sequence(
+            "ROWS",
+            "FROM",
+            Bracketed(
+                Delimited(
+                    Sequence(
+                        Ref("FunctionSegment"),
+                        Sequence(
+                            "AS",
+                            Bracketed(Delimited(Ref("ColumnDefinitionSegment"))),
+                            optional=True,
+                        ),
+                    )
+                )
+            ),
+            Sequence("WITH", "ORDINALITY", optional=True),
+        ),
         Sequence(
             Ref("FunctionSegment"),
             Sequence("WITH", "ORDINALITY", optional=True),
