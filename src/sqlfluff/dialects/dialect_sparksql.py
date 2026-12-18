@@ -156,6 +156,11 @@ sparksql_dialect.patch_lexer_matchers(
 )
 
 sparksql_dialect.insert_lexer_matchers(
+    [StringLexer("pipe_operator", "|>", CodeSegment)],
+    before="equals",
+)
+
+sparksql_dialect.insert_lexer_matchers(
     [
         RegexLexer(
             "raw_single_quote",
@@ -320,9 +325,11 @@ sparksql_dialect.replace(
             Sequence("DISTRIBUTE", "BY"),
             Sequence("SORT", "BY"),
             Ref.keyword("QUALIFY"),
+            Ref("PipeOperatorSegment"),
         ]
     ),
     FromClauseTerminatorGrammar=OneOf(
+        Ref("PipeOperatorSegment"),
         "WHERE",
         "LIMIT",
         Sequence("GROUP", "BY"),
@@ -397,6 +404,7 @@ sparksql_dialect.replace(
         Ref("BackQuotedIdentifierSegment"),
     ),
     WhereClauseTerminatorGrammar=OneOf(
+        Ref("PipeOperatorSegment"),
         "LIMIT",
         Sequence(
             OneOf(
@@ -417,6 +425,7 @@ sparksql_dialect.replace(
         "APPLY",
     ),
     GroupByClauseTerminatorGrammar=OneOf(
+        Ref("PipeOperatorSegment"),
         Sequence(
             OneOf(
                 "ORDER",
@@ -431,6 +440,7 @@ sparksql_dialect.replace(
         "WINDOW",
     ),
     HavingClauseTerminatorGrammar=OneOf(
+        Ref("PipeOperatorSegment"),
         Sequence(
             OneOf(
                 "ORDER",
@@ -443,6 +453,24 @@ sparksql_dialect.replace(
         "LIMIT",
         "QUALIFY",
         "WINDOW",
+    ),
+    OrderByClauseTerminators=ansi_dialect.get_grammar("OrderByClauseTerminators").copy(
+        insert=[Ref("PipeOperatorSegment")]
+    ),
+    NonWithSelectableGrammar=OneOf(
+        Ref("SetExpressionSegment"),
+        OptionallyBracketed(Ref("SelectStatementSegment")),
+        Ref("NonSetSelectableGrammar"),
+        Ref("PipeStatementSegment"),
+    ),
+    NonSetSelectableGrammar=OneOf(
+        Ref("ValuesClauseSegment"),
+        Ref("UnorderedSelectStatementSegment"),
+        Bracketed(Ref("SelectStatementSegment")),
+        Bracketed(Ref("WithCompoundStatementSegment")),
+        Bracketed(Ref("NonSetSelectableGrammar")),
+        Bracketed(Ref("PipeStatementSegment")),
+        Ref("BracketedSetExpressionGrammar"),
     ),
     ArithmeticBinaryOperatorGrammar=OneOf(
         Ref("PlusSegment"),
@@ -509,6 +537,7 @@ sparksql_dialect.replace(
 )
 
 sparksql_dialect.add(
+    PipeOperatorSegment=StringParser("|>", SymbolSegment, type="pipe_operator"),
     BackQuotedIdentifierSegment=TypedParser(
         "back_quote",
         IdentifierSegment,
@@ -2375,6 +2404,131 @@ class SetOperatorSegment(ansi.SetOperatorSegment):
     )
 
 
+class PipeStatementSegment(BaseSegment):
+    """A pipe query: a base query followed by pipe operators.
+
+    https://spark.apache.org/docs/latest/sql-pipe-syntax.html
+    """
+
+    type = "pipe_statement"
+
+    match_grammar: Matchable = OneOf(
+        Sequence(
+            Ref("FromClauseSegment"),
+            AnyNumberOf(Ref("PipeOperatorClauseSegment")),
+        ),
+        Sequence(
+            OneOf(
+                OptionallyBracketed(Ref("SelectStatementSegment")),
+                Ref("SetExpressionSegment"),
+                Bracketed(Ref("SelectableGrammar")),
+            ),
+            AnyNumberOf(Ref("PipeOperatorClauseSegment"), min_times=1),
+        ),
+    )
+
+
+class PipeOperatorClauseSegment(BaseSegment):
+    """A pipe operator followed by one operation.
+
+    https://spark.apache.org/docs/latest/sql-pipe-syntax.html
+    """
+
+    type = "pipe_operator_clause"
+
+    match_grammar: Matchable = Sequence(
+        Ref("PipeOperatorSegment"),
+        OneOf(
+            Ref("SelectClauseSegment"),
+            Ref("ExtendClauseSegment"),
+            Ref("SetClauseListSegment"),
+            Ref("DropColumnClauseSegment"),
+            Sequence("AS", Ref("SingleIdentifierGrammar")),
+            Ref("WhereClauseSegment"),
+            Sequence(
+                Ref("LimitClauseSegment"),
+                Sequence("OFFSET", Ref("NumericLiteralSegment"), optional=True),
+            ),
+            Ref("OrderByClauseSegment"),
+            Ref("AggregateClauseSegment"),
+            Ref("SetOperatorClauseSegment"),
+            Ref("JoinClauseSegment"),
+            Ref("SamplingExpressionSegment"),
+            Ref("PivotClauseSegment"),
+            Ref("UnpivotClauseSegment"),
+        ),
+    )
+
+
+class ExtendClauseSegment(BaseSegment):
+    """An `EXTEND` pipe operator.
+
+    https://spark.apache.org/docs/latest/sql-pipe-syntax.html
+    """
+
+    type = "extend_clause"
+
+    match_grammar: Matchable = Sequence(
+        "EXTEND",
+        Indent,
+        Delimited(
+            Sequence(
+                Ref("BaseExpressionElementGrammar"),
+                Ref("AliasExpressionSegment", optional=True),
+            ),
+        ),
+        Dedent,
+    )
+
+
+class DropColumnClauseSegment(BaseSegment):
+    """A `DROP` pipe operator.
+
+    https://spark.apache.org/docs/latest/sql-pipe-syntax.html
+    """
+
+    type = "drop_column_clause"
+
+    match_grammar: Matchable = Sequence(
+        "DROP",
+        Delimited(Ref("ColumnReferenceSegment")),
+    )
+
+
+class AggregateClauseSegment(BaseSegment):
+    """An `AGGREGATE` pipe operator.
+
+    https://spark.apache.org/docs/latest/sql-pipe-syntax.html
+    """
+
+    type = "aggregate_clause"
+
+    match_grammar: Matchable = Sequence(
+        "AGGREGATE",
+        Indent,
+        Delimited(
+            Sequence(
+                Ref("BaseExpressionElementGrammar"),
+                Ref("AliasExpressionSegment", optional=True),
+            ),
+            optional=True,
+        ),
+        Dedent,
+        Ref("GroupByClauseSegment", optional=True),
+    )
+
+
+class SetOperatorClauseSegment(BaseSegment):
+    """A `UNION`, `INTERSECT`, `EXCEPT` or `MINUS` pipe operator."""
+
+    type = "set_operator_clause"
+
+    match_grammar: Matchable = Sequence(
+        Ref("SetOperatorSegment"),
+        Delimited(Ref("NonSetSelectableGrammar")),
+    )
+
+
 class SelectClauseModifierSegment(ansi.SelectClauseModifierSegment):
     """Things that come after SELECT but before the columns.
 
@@ -2421,6 +2575,7 @@ class UnorderedSelectStatementSegment(ansi.UnorderedSelectStatementSegment):
         ],
         # Removing non-valid clauses that exist in ANSI dialect
         remove=[Ref("OverlapsClauseSegment", optional=True)],
+        terminators=[Ref("PipeOperatorSegment")],
     )
 
 
@@ -2439,6 +2594,7 @@ class SelectStatementSegment(ansi.SelectStatementSegment):
     ).copy(
         insert=[Ref("QualifyClauseSegment", optional=True)],
         before=Ref("OrderByClauseSegment", optional=True),
+        terminators=[Ref("PipeOperatorSegment")],
     )
 
 

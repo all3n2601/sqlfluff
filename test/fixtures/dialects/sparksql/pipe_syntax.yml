@@ -1,0 +1,603 @@
+# YML test files are auto-generated from SQL files and should not be edited by
+# hand. To help enforce this, the "hash" field in the file must match a hash
+# computed by SQLFluff when running the tests. Please run
+# `python test/generate_parse_fixture_yml.py`  to generate them after adding or
+# altering SQL files.
+_hash: 14d987bdb3531715a3878c13dd10e4c79e5783e45e45eb47cfd0146f302d7484
+file:
+- statement:
+    pipe_statement:
+      from_clause:
+        keyword: FROM
+        from_expression:
+          from_expression_element:
+            table_expression:
+              table_reference:
+                naked_identifier: customer
+- statement_terminator: ;
+- statement:
+    pipe_statement:
+      from_clause:
+        keyword: FROM
+        from_expression:
+          from_expression_element:
+            table_expression:
+              table_reference:
+                naked_identifier: customer
+      pipe_operator_clause:
+        pipe_operator: '|>'
+        select_clause:
+        - keyword: SELECT
+        - select_clause_element:
+            column_reference:
+              naked_identifier: c_custkey
+        - comma: ','
+        - select_clause_element:
+            column_reference:
+              naked_identifier: c_name
+- statement_terminator: ;
+- statement:
+    pipe_statement:
+    - from_clause:
+        keyword: FROM
+        from_expression:
+          from_expression_element:
+            table_expression:
+              table_reference:
+                naked_identifier: customer
+    - pipe_operator_clause:
+        pipe_operator: '|>'
+        where_clause:
+          keyword: WHERE
+          expression:
+            column_reference:
+              naked_identifier: c_acctbal
+            comparison_operator:
+              raw_comparison_operator: '>'
+            numeric_literal: '0'
+    - pipe_operator_clause:
+        pipe_operator: '|>'
+        extend_clause:
+        - keyword: EXTEND
+        - expression:
+            column_reference:
+              naked_identifier: c_acctbal
+            binary_operator: '*'
+            numeric_literal: '2'
+        - alias_expression:
+            alias_operator:
+              keyword: AS
+            naked_identifier: double_bal
+        - comma: ','
+        - function:
+            function_name:
+              function_name_identifier: upper
+            function_contents:
+              bracketed:
+                start_bracket: (
+                expression:
+                  column_reference:
+                    naked_identifier: c_name
+                end_bracket: )
+        - alias_expression:
+            alias_operator:
+              keyword: AS
+            naked_identifier: upper_name
+    - pipe_operator_clause:
+        pipe_operator: '|>'
+        set_clause_list:
+          keyword: SET
+          set_clause:
+            column_reference:
+              naked_identifier: c_acctbal
+            comparison_operator:
+              raw_comparison_operator: '='
+            expression:
+              column_reference:
+                naked_identifier: c_acctbal
+              binary_operator: +
+              numeric_literal: '1'
+    - pipe_operator_clause:
+        pipe_operator: '|>'
+        drop_column_clause:
+          keyword: DROP
+          column_reference:
+            naked_identifier: c_comment
+    - pipe_operator_clause:
+        pipe_operator: '|>'
+        keyword: AS
+        naked_identifier: cust
+    - pipe_operator_clause:
+        pipe_operator: '|>'
+        orderby_clause:
+        - keyword: ORDER
+        - keyword: BY
+        - column_reference:
+          - naked_identifier: cust
+          - dot: .
+          - naked_identifier: c_acctbal
+        - keyword: DESC
+    - pipe_operator_clause:
+        pipe_operator: '|>'
+        limit_clause:
+          keyword: LIMIT
+          numeric_literal: '10'
+        keyword: OFFSET
+        numeric_literal: '5'
+- statement_terminator: ;
+- statement:
+    pipe_statement:
+    - from_clause:
+        keyword: FROM
+        from_expression:
+          from_expression_element:
+            table_expression:
+              table_reference:
+                naked_identifier: orders
+    - pipe_operator_clause:
+        pipe_operator: '|>'
+        aggregate_clause:
+        - keyword: AGGREGATE
+        - function:
+            function_name:
+              function_name_identifier: COUNT
+            function_contents:
+              bracketed:
+                start_bracket: (
+                star: '*'
+                end_bracket: )
+        - alias_expression:
+            alias_operator:
+              keyword: AS
+            naked_identifier: num_orders
+        - comma: ','
+        - function:
+            function_name:
+              function_name_identifier: SUM
+            function_contents:
+              bracketed:
+                start_bracket: (
+                expression:
+                  column_reference:
+                    naked_identifier: o_totalprice
+                end_bracket: )
+        - alias_expression:
+            alias_operator:
+              keyword: AS
+            naked_identifier: total
+        - groupby_clause:
+          - keyword: GROUP
+          - keyword: BY
+          - column_reference:
+              naked_identifier: o_custkey
+          - comma: ','
+          - column_reference:
+              naked_identifier: o_orderstatus
+    - pipe_operator_clause:
+        pipe_operator: '|>'
+        where_clause:
+          keyword: WHERE
+          expression:
+            column_reference:
+              naked_identifier: total
+            comparison_operator:
+              raw_comparison_operator: '>'
+            numeric_literal: '1000'
+- statement_terminator: ;
+- statement:
+    pipe_statement:
+      from_clause:
+        keyword: FROM
+        from_expression:
+          from_expression_element:
+            table_expression:
+              table_reference:
+                naked_identifier: orders
+      pipe_operator_clause:
+        pipe_operator: '|>'
+        aggregate_clause:
+          keyword: AGGREGATE
+          function:
+            function_name:
+              function_name_identifier: SUM
+            function_contents:
+              bracketed:
+                start_bracket: (
+                expression:
+                  column_reference:
+                    naked_identifier: o_totalprice
+                end_bracket: )
+- statement_terminator: ;
+- statement:
+    pipe_statement:
+    - select_statement:
+        select_clause:
+        - keyword: SELECT
+        - select_clause_element:
+            column_reference:
+              naked_identifier: c_custkey
+        - comma: ','
+        - select_clause_element:
+            column_reference:
+              naked_identifier: c_name
+        from_clause:
+          keyword: FROM
+          from_expression:
+            from_expression_element:
+              table_expression:
+                table_reference:
+                  naked_identifier: customer
+    - pipe_operator_clause:
+        pipe_operator: '|>'
+        where_clause:
+          keyword: WHERE
+          expression:
+            column_reference:
+              naked_identifier: c_custkey
+            comparison_operator:
+              raw_comparison_operator: <
+            numeric_literal: '100'
+    - pipe_operator_clause:
+        pipe_operator: '|>'
+        select_clause:
+          keyword: SELECT
+          select_clause_element:
+            column_reference:
+              naked_identifier: c_name
+- statement_terminator: ;
+- statement:
+    pipe_statement:
+      bracketed:
+        start_bracket: (
+        select_statement:
+          select_clause:
+            keyword: SELECT
+            select_clause_element:
+              numeric_literal: '1'
+              alias_expression:
+                alias_operator:
+                  keyword: AS
+                naked_identifier: x
+        end_bracket: )
+      pipe_operator_clause:
+        pipe_operator: '|>'
+        extend_clause:
+          keyword: EXTEND
+          expression:
+            column_reference:
+              naked_identifier: x
+            binary_operator: +
+            numeric_literal: '1'
+          alias_expression:
+            alias_operator:
+              keyword: AS
+            naked_identifier: y
+- statement_terminator: ;
+- statement:
+    pipe_statement:
+    - from_clause:
+        keyword: FROM
+        from_expression:
+          from_expression_element:
+            table_expression:
+              table_reference:
+                naked_identifier: customer
+    - pipe_operator_clause:
+        pipe_operator: '|>'
+        join_clause:
+          keyword: JOIN
+          from_expression_element:
+            table_expression:
+              table_reference:
+                naked_identifier: orders
+          join_on_condition:
+            keyword: 'ON'
+            expression:
+            - column_reference:
+                naked_identifier: c_custkey
+            - comparison_operator:
+                raw_comparison_operator: '='
+            - column_reference:
+                naked_identifier: o_custkey
+    - pipe_operator_clause:
+        pipe_operator: '|>'
+        join_clause:
+        - keyword: LEFT
+        - keyword: JOIN
+        - from_expression_element:
+            table_expression:
+              table_reference:
+                naked_identifier: lineitem
+            alias_expression:
+              alias_operator:
+                keyword: AS
+              naked_identifier: l
+        - join_on_condition:
+            keyword: 'ON'
+            expression:
+            - column_reference:
+                naked_identifier: o_orderkey
+            - comparison_operator:
+                raw_comparison_operator: '='
+            - column_reference:
+              - naked_identifier: l
+              - dot: .
+              - naked_identifier: l_orderkey
+- statement_terminator: ;
+- statement:
+    pipe_statement:
+    - from_clause:
+        keyword: FROM
+        from_expression:
+          from_expression_element:
+            table_expression:
+              table_reference:
+                naked_identifier: customer
+    - pipe_operator_clause:
+        pipe_operator: '|>'
+        set_operator_clause:
+          set_operator:
+          - keyword: UNION
+          - keyword: ALL
+          bracketed:
+            start_bracket: (
+            select_statement:
+              select_clause:
+                keyword: SELECT
+                select_clause_element:
+                  wildcard_expression:
+                    wildcard_identifier:
+                      star: '*'
+              from_clause:
+                keyword: FROM
+                from_expression:
+                  from_expression_element:
+                    table_expression:
+                      table_reference:
+                        naked_identifier: customer_archive
+            end_bracket: )
+    - pipe_operator_clause:
+        pipe_operator: '|>'
+        set_operator_clause:
+          set_operator:
+            keyword: EXCEPT
+          bracketed:
+            start_bracket: (
+            select_statement:
+              select_clause:
+                keyword: SELECT
+                select_clause_element:
+                  wildcard_expression:
+                    wildcard_identifier:
+                      star: '*'
+              from_clause:
+                keyword: FROM
+                from_expression:
+                  from_expression_element:
+                    table_expression:
+                      table_reference:
+                        naked_identifier: blocked
+            end_bracket: )
+- statement_terminator: ;
+- statement:
+    pipe_statement:
+      from_clause:
+        keyword: FROM
+        from_expression:
+          from_expression_element:
+            table_expression:
+              table_reference:
+                naked_identifier: customer
+      pipe_operator_clause:
+        pipe_operator: '|>'
+        sample_expression:
+          keyword: TABLESAMPLE
+          bracketed:
+            start_bracket: (
+            numeric_literal: '10'
+            keyword: PERCENT
+            end_bracket: )
+- statement_terminator: ;
+- statement:
+    pipe_statement:
+      from_clause:
+        keyword: FROM
+        from_expression:
+          from_expression_element:
+            table_expression:
+              table_reference:
+                naked_identifier: sales
+      pipe_operator_clause:
+        pipe_operator: '|>'
+        pivot_clause:
+          keyword: PIVOT
+          bracketed:
+          - start_bracket: (
+          - function:
+              function_name:
+                function_name_identifier: SUM
+              function_contents:
+                bracketed:
+                  start_bracket: (
+                  expression:
+                    column_reference:
+                      naked_identifier: amount
+                  end_bracket: )
+          - keyword: FOR
+          - naked_identifier: quarter
+          - keyword: IN
+          - bracketed:
+            - start_bracket: (
+            - expression:
+                quoted_literal: "'Q1'"
+            - comma: ','
+            - expression:
+                quoted_literal: "'Q2'"
+            - end_bracket: )
+          - end_bracket: )
+- statement_terminator: ;
+- statement:
+    pipe_statement:
+      from_clause:
+        keyword: FROM
+        from_expression:
+          from_expression_element:
+            table_expression:
+              table_reference:
+                naked_identifier: sales_wide
+      pipe_operator_clause:
+        pipe_operator: '|>'
+        unpivot_clause:
+          keyword: UNPIVOT
+          bracketed:
+            start_bracket: (
+            unpivot_single_column:
+            - naked_identifier: amount
+            - keyword: FOR
+            - naked_identifier: quarter
+            - keyword: IN
+            - bracketed:
+              - start_bracket: (
+              - column_reference:
+                  naked_identifier: q1
+              - comma: ','
+              - column_reference:
+                  naked_identifier: q2
+              - end_bracket: )
+            end_bracket: )
+- statement_terminator: ;
+- statement:
+    pipe_statement:
+      from_clause:
+        keyword: FROM
+        from_expression:
+          from_expression_element:
+            table_expression:
+              bracketed:
+                start_bracket: (
+                pipe_statement:
+                  from_clause:
+                    keyword: FROM
+                    from_expression:
+                      from_expression_element:
+                        table_expression:
+                          table_reference:
+                            naked_identifier: customer
+                  pipe_operator_clause:
+                    pipe_operator: '|>'
+                    where_clause:
+                      keyword: WHERE
+                      expression:
+                        column_reference:
+                          naked_identifier: c_acctbal
+                        comparison_operator:
+                          raw_comparison_operator: '>'
+                        numeric_literal: '0'
+                end_bracket: )
+            alias_expression:
+              alias_operator:
+                keyword: AS
+              naked_identifier: t
+      pipe_operator_clause:
+        pipe_operator: '|>'
+        select_clause:
+          keyword: SELECT
+          select_clause_element:
+            column_reference:
+            - naked_identifier: t
+            - dot: .
+            - naked_identifier: c_name
+- statement_terminator: ;
+- statement:
+    select_statement:
+      select_clause:
+        keyword: SELECT
+        select_clause_element:
+          wildcard_expression:
+            wildcard_identifier:
+              star: '*'
+      from_clause:
+        keyword: FROM
+        from_expression:
+          from_expression_element:
+            table_expression:
+              bracketed:
+                start_bracket: (
+                pipe_statement:
+                  from_clause:
+                    keyword: FROM
+                    from_expression:
+                      from_expression_element:
+                        table_expression:
+                          table_reference:
+                            naked_identifier: customer
+                  pipe_operator_clause:
+                    pipe_operator: '|>'
+                    select_clause:
+                      keyword: SELECT
+                      select_clause_element:
+                        column_reference:
+                          naked_identifier: c_name
+                end_bracket: )
+- statement_terminator: ;
+- statement:
+    with_compound_statement:
+      keyword: WITH
+      common_table_expression:
+        naked_identifier: c
+        keyword: AS
+        bracketed:
+          start_bracket: (
+          pipe_statement:
+            from_clause:
+              keyword: FROM
+              from_expression:
+                from_expression_element:
+                  table_expression:
+                    table_reference:
+                      naked_identifier: customer
+            pipe_operator_clause:
+              pipe_operator: '|>'
+              where_clause:
+                keyword: WHERE
+                expression:
+                  column_reference:
+                    naked_identifier: c_acctbal
+                  comparison_operator:
+                    raw_comparison_operator: '>'
+                  numeric_literal: '0'
+          end_bracket: )
+      select_statement:
+        select_clause:
+          keyword: SELECT
+          select_clause_element:
+            wildcard_expression:
+              wildcard_identifier:
+                star: '*'
+        from_clause:
+          keyword: FROM
+          from_expression:
+            from_expression_element:
+              table_expression:
+                table_reference:
+                  naked_identifier: c
+- statement_terminator: ;
+- statement:
+    select_statement:
+      select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+          column_reference:
+            naked_identifier: extend
+      - comma: ','
+      - select_clause_element:
+          column_reference:
+            naked_identifier: aggregate
+      from_clause:
+        keyword: FROM
+        from_expression:
+          from_expression_element:
+            table_expression:
+              table_reference:
+                naked_identifier: t
+- statement_terminator: ;
