@@ -1195,7 +1195,8 @@ postgres_dialect.replace(
     # https://www.postgresql.org/docs/14/functions-comparison.html
     IsNullGrammar=Ref.keyword("ISNULL"),
     NotNullGrammar=Ref.keyword("NOTNULL"),
-    PreTableFunctionKeywordsGrammar=OneOf("LATERAL"),
+    # `ONLY` excludes child tables: `FROM ONLY t`.
+    PreTableFunctionKeywordsGrammar=OneOf("LATERAL", "ONLY"),
     ConditionalCrossJoinKeywordsGrammar=Nothing(),
     UnconditionalCrossJoinKeywordsGrammar=Ref.keyword("CROSS"),
     SelectClauseTerminatorGrammar=OneOf(
@@ -2085,8 +2086,10 @@ class OffsetClauseSegment(ansi.OffsetClauseSegment):
             # Allow a number by itself OR
             Ref("NumericLiteralSegment"),
             # An arbitrary expression
-            Ref("ExpressionSegment"),
+            Ref("ExpressionSegment", exclude=Ref.keyword("ROW")),
         ),
+        # `OFFSET n ROW[S]` is the SQL standard form.
+        OneOf("ROW", "ROWS", optional=True),
         Dedent,
     )
 
